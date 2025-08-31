@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SDSL Assistant – Options</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji"; background:#0b1220; color:#e5e7eb; }
+    .wrap { max-width: 880px; margin: 32px auto; background:#111827; border-radius: 12px; padding: 24px; border:1px solid #1f2937; }
+    .title { font-weight:700; font-size:20px; margin-bottom:12px; }
+    .desc { color:#9ca3af; margin-bottom:16px; }
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+    .row { display:flex; flex-direction:column; gap:6px; }
+    label { color:#cbd5e1; font-size:12px; }
+    input, select, textarea { background:#0b1220; border:1px solid #334155; color:#e5e7eb; border-radius:8px; padding:10px 12px; outline:none; }
+    input:focus, select:focus, textarea:focus { border-color:#3b82f6; box-shadow:0 0 0 2px rgba(59,130,246,.2); }
+    .btns { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
+    .btn { background:#2563eb; color:white; padding:10px 14px; border:none; border-radius:8px; cursor:pointer; }
+    .btn.alt { background:#374151; }
+    .card { border:1px solid #1f2937; border-radius:12px; padding:16px; background:#0f172a; }
+    .muted { color:#9ca3af; font-size:12px; }
+    .hr { height:1px; background:#1f2937; margin:16px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">SDSL Assistant – School Setup</div>
+    <div class="desc">Configure per-school (subdomain) settings and API keys. Example domain: <code>ses.gov.school.edu.sl</code> → subdomain is <b>ses</b>.</div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px;">Superadmin</h3>
+      <div class="grid">
+        <div class="row">
+          <label>Global Apps Script URL (Superadmin)</label>
+          <input id="sd-gas-global" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+        </div>
+      </div>
+      <div class="subtle">Used by Superadmin analytics and as a fallback for all schools if per-subdomain URL is not set.</div>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div class="row">
+          <label>School Subdomain</label>
+          <input id="sd-subdomain" placeholder="e.g., ses" />
+        </div>
+        <div class="row">
+          <label>Default Provider</label>
+          <select id="sd-provider">
+            <option value="proxy">Custom Proxy (recommended)</option>
+            <option value="gemini">Gemini</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="openai">OpenAI</option>
+            <option value="claude">Claude</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px;">
+        <div class="row">
+          <label>School Display Name</label>
+          <input id="sd-name" placeholder="e.g., St. Edwards Secondary School" />
+        </div>
+        <div class="row">
+          <label>Lock Settings (read-only for non-admin)</label>
+          <select id="sd-locked">
+            <option value="false">Unlocked</option>
+            <option value="true">Locked</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px;">
+        <div class="row">
+          <label>Support Email</label>
+          <input id="sd-support-email" type="email" placeholder="support@school.edu.sl" />
+        </div>
+        <div class="row">
+          <label>Support Phone / WhatsApp</label>
+          <input id="sd-support-phone" placeholder="+232xxxxxxxxx" />
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px;">
+        <div class="row">
+          <label>Docs URL</label>
+          <input id="sd-docs" placeholder="https://docs.school.edu.sl/..." />
+        </div>
+        <div class="row">
+          <label>Announcements URL (optional)</label>
+          <input id="sd-news" placeholder="https://school.edu.sl/news" />
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px;">
+        <div class="row">
+          <label>Apps Script URL</label>
+          <input id="sd-gas-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+        </div>
+      </div>
+
+      <div class="btns" style="justify-content:flex-start; margin-top:8px;">
+        <button class="btn alt" id="btn-test-gas" type="button">Test Connection</button>
+        <span class="muted" id="msg-gas" style="margin-left:8px;"></span>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="grid">
+        <div class="row">
+          <label>Gemini API Key</label>
+          <input id="gem-key" type="password" placeholder="AIza..." />
+        </div>
+        <div class="row">
+          <label>Gemini Model</label>
+          <input id="gem-model" placeholder="gemini-1.5-flash" />
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px;">
+        <div class="row">
+          <label>DeepSeek API Key</label>
+          <input id="ds-key" type="password" placeholder="sk-..." />
+        </div>
+        <div class="row">
+          <label>DeepSeek Model</label>
+          <input id="ds-model" placeholder="deepseek-chat" />
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px;">
+        <div class="row">
+          <label>OpenAI API Key</label>
+          <input id="oa-key" type="password" placeholder="sk-..." />
+        </div>
+        <div class="row">
+          <label>OpenAI Model</label>
+          <input id="oa-model" placeholder="gpt-4o-mini" />
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px;">
+        <div class="row">
+          <label>Claude API Key</label>
+          <input id="cl-key" type="password" placeholder="sk-ant-..." />
+        </div>
+        <div class="row">
+          <label>Claude Model</label>
+          <input id="cl-model" placeholder="claude-3-5-sonnet" />
+        </div>
+      </div>
+
+      <div class="btns">
+        <button class="btn alt" id="btn-load">Load by subdomain</button>
+        <button class="btn" id="btn-save">Save</button>
+      </div>
+      <div class="muted" id="msg" style="margin-top:8px;"></div>
+    </div>
+
+    <p class="muted" style="margin-top:12px;">Settings are stored in Chrome sync storage under a map keyed by subdomain. This allows different schools to have different keys.</p>
+    <p class="muted" style="margin-top:8px;">
+      Superadmin: <a href="superadmin.html" target="_blank">Open analytics dashboard</a>
+    </p>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Login</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./config.js"></script>
+  <script src="./app.js" defer></script>
+  <script src="./login.js" defer></script>
+</head>
+<body class="ai-body">
+  <div class="ai-card">
+    <div class="badge">🔐 Secure Google Sign‑In</div>
+    <h1>Sign in to Continue</h1>
+    <p class="muted">Use your Google account to access your dashboard. Superadmins and school users sign in here.</p>
+    <div id="gis-container"></div>
+    <div id="login-msg" class="muted" style="margin-top:8px;"></div>
+    <div class="footer">By continuing you agree to our acceptable use and data policies.</div>
+  </div>
+  <!-- All logic moved to login.js to satisfy extension CSP -->
+</body>
+</html>

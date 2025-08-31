@@ -1,0 +1,29 @@
+{
+  "/": {
+    "title": "Welcome to SDSL Portal",
+    "tips": "Use the sidebar to navigate modules. Click the ? button to open contextual help on any page.",
+    "gif": "https://placehold.co/600x320/gif?text=Welcome+Walkthrough",
+    "video": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "docs": "https://docs.school.edu.sl/sdsl/overview"
+  },
+  "/students/add": {
+    "title": "Add a New Student",
+    "tips": "Fill required fields (name, DOB, class). Use the Upload section for student photo. Click Save to create the student profile.",
+    "gif": "https://placehold.co/600x320/gif?text=Add+Student",
+    "video": "https://www.youtube.com/watch?v=ysz5S6PUM-U",
+    "docs": "https://docs.school.edu.sl/sdsl/students#add"
+  },
+  "/grades/view": {
+    "title": "View Grades",
+    "tips": "Filter by term and class to narrow results. Click Export to download a CSV or PDF.",
+    "image": "https://placehold.co/600x320/png?text=Grades+Overview",
+    "video": "https://youtu.be/aqz-KE-bpKQ",
+    "docs": "https://docs.school.edu.sl/sdsl/grades#view"
+  },
+  "/teachers/list": {
+    "title": "Teacher Directory",
+    "tips": "Search by name or subject. Click on a teacher to view their profile and assigned classes.",
+    "gif": "https://placehold.co/600x320/gif?text=Teachers+List",
+    "docs": "https://docs.school.edu.sl/sdsl/teachers#list"
+  }
+}

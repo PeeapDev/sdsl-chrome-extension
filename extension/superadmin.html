@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SDSL Superadmin – Analytics</title>
+  <!-- Auth scripts for login guard and API helper -->
+  <script src="./ai/config.js"></script>
+  <!-- MV3 CSP: remote scripts like https://accounts.google.com/gsi/client are blocked on extension pages.
+       If Google login is needed, do it on the hosted/localhost dashboard. -->
+  <script src="./ai/app.js"></script>
+  <style>
+    :root { --bg:#0b1020; --card:#121a33; --muted:#9aa4c7; --accent:#4f7cff; --danger:#ff647c; }
+    body { margin:0; font:14px/1.45 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Inter,Arial; background:var(--bg); color:white; }
+    .wrap { width: 100%; max-width: 1400px; margin: 0 auto; padding: 16px 20px 40px; }
+    header.top { position: sticky; top:0; z-index: 10; background: linear-gradient(180deg, rgba(11,16,32,0.95), rgba(11,16,32,0.7)); backdrop-filter: blur(8px); padding: 12px 20px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .muted { color: var(--muted); }
+    .card { background: var(--card); border-radius: 10px; padding: 16px; margin-top: 12px; }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap: wrap; }
+    .btn { background: var(--accent); color:white; border:0; padding:8px 12px; border-radius:8px; cursor:pointer; }
+    .btn.alt { background: #2a355c; }
+    .btn.danger { background: var(--danger); }
+    table { width:100%; border-collapse: collapse; }
+    th, td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align:left; font-variant-numeric: tabular-nums; }
+    th { color: var(--muted); font-weight: 600; }
+    .grid { display:grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .metric { background:#0e1630; border-radius:8px; padding:12px; }
+    .metric .k { font-size:18px; font-weight:700; }
+    .metric .l { color: var(--muted); font-size:12px; }
+    .subtle { color: var(--muted); font-size: 12px; }
+    select, input { background:#0b142b; color:white; border:1px solid #22315c; border-radius:8px; padding:8px; }
+    .cols { display:grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 1100px){ .cols { grid-template-columns: 2fr 1fr; } }
+    .badge { display:inline-block; background:#20305c; padding:4px 8px; border-radius: 999px; font-size: 12px; color:#c8d2f0; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap" style="padding:0;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+        <div>
+          <h1>SDSL Superadmin</h1>
+          <div class="muted">Usage analytics and training stats. Data source: <span id="src-badge" class="badge">Local</span></div>
+        </div>
+        <div class="row" style="gap:8px;">
+          <button id="btn-signout" class="btn alt" title="Sign out">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="wrap">
+
+    <!-- School Registration -->
+    <div class="card" id="card-register">
+      <h3 style="margin:0 0 8px;">School Registration</h3>
+      <div class="row" style="gap:12px; align-items:flex-end; flex-wrap:wrap;">
+        <div>
+          <label class="subtle">Subdomain</label>
+          <input id="reg-sub" placeholder="e.g., ses" style="width:220px;" />
+        </div>
+        <div class="row" style="gap:8px;">
+          <button class="btn alt" id="reg-check" title="Check availability">Check</button>
+          <button class="btn" id="reg-register" title="Register this school">Register</button>
+          <button class="btn" id="reg-gen-code" title="Generate access code for staff">Generate Access Code</button>
+        </div>
+      </div>
+      <div id="reg-msg" class="subtle" style="margin-top:6px;"></div>
+    </div>
+
+    <!-- Support Chat -->
+    <div class="card" id="card-support">
+      <h3 style="margin:0 0 8px;">Support Chat</h3>
+      <div class="row" style="gap:8px; align-items:flex-end; flex-wrap:wrap;">
+        <div>
+          <label class="subtle">User Email</label>
+          <input id="sa-support-email" placeholder="user@example.com" style="width:280px;" />
+        </div>
+        <button class="btn" id="sa-support-open">Open</button>
+      </div>
+      <div id="sa-support-panel" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- Analytics filter at top -->
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div class="row" style="gap:12px;">
+          <label>Filter by subdomain</label>
+          <select id="flt-sub"></select>
+          <label>Range</label>
+          <select id="flt-range">
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="all">All time</option>
+          </select>
+        </div>
+        <div class="row" style="gap:8px;">
+          <button class="btn alt" id="btn-export">Export JSON</button>
+          <button class="btn" id="btn-reset">Reset Local Data</button>
+          <button class="btn alt" id="btn-open-hosted" title="Open hosted Superadmin">Open Hosted</button>
+          <button class="btn alt" id="btn-open-local" title="Open local /ai/superadmin (dev)">Open Local</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="route-config">
+      <div class="row" style="justify-content:space-between;align-items:flex-end;">
+        <div>
+          <h3 style="margin:0 0 8px;">Route Configuration</h3>
+          <div class="subtle">Select a subdomain above. Configure role and visibility per route. Roles are optional; Show Chat and Shortcuts default to Yes.</div>
+        </div>
+        <div class="row" style="gap:8px; flex-wrap:wrap;">
+          <button class="btn alt" id="route-load">Load Routes</button>
+          <button class="btn alt" id="route-scan">Scan Current Page</button>
+          <button class="btn alt" id="route-add">Add Route</button>
+          <button class="btn alt" id="route-export">Export Routes</button>
+          <button class="btn alt" id="route-import">Import Routes</button>
+          <input type="file" id="route-file" accept="application/json" style="display:none;" />
+          <div class="row" style="gap:6px; align-items:center;">
+            <label class="subtle">Base Path</label>
+            <input id="crawl-base" placeholder="/admin-dashboard" style="width:220px;" />
+            <label class="subtle">Max Pages</label>
+            <input id="crawl-max" type="number" min="10" max="500" value="100" style="width:90px;" />
+            <button class="btn" id="route-deep">Deep Crawl</button>
+          </div>
+          <button class="btn" id="route-save">Save</button>
+        </div>
+      </div>
+      <table style="margin-top:8px;">
+        <thead>
+          <tr>
+            <th style="width:50%">Path</th>
+            <th style="width:22%">Role</th>
+            <th style="width:10%">Show Chat</th>
+            <th style="width:10%">Shortcuts</th>
+            <th style="width:8%">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-routes">
+          <tr><td colspan="5" class="subtle">Select a subdomain and click Load Routes to populate from recent usage. You can add routes manually.</td></tr>
+        </tbody>
+      </table>
+      <div class="subtle" id="route-msg" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px;">Agent Mode (beta)</h3>
+      <div class="subtle">Runs multi-step tasks using training and analytics. Press Stop to abort.</div>
+      <div class="grid" style="grid-template-columns: 2fr 1fr; margin-top:12px;">
+        <div>
+          <label class="subtle">Goal / Task</label>
+          <textarea id="agent-goal" rows="3" placeholder="e.g., Identify the top 3 schools by training steps and draft a guidance note"></textarea>
+        </div>
+        <div class="row" style="align-items:flex-start; gap:8px;">
+          <button class="btn" id="agent-start">Start</button>
+          <button class="btn alt" id="agent-stop">Stop</button>
+        </div>
+      </div>
+      <div id="agent-log" class="muted" style="margin-top:8px; white-space:pre-wrap; max-height:220px; overflow:auto; border:1px solid #1f2937; border-radius:8px; padding:8px;"></div>
+    </div>
+
+    <div class="grid" style="margin-top:12px;">
+        <div class="metric">
+          <div class="k" id="m-opens">0</div>
+          <div class="l">Widget opens</div>
+        </div>
+        <div class="metric">
+          <div class="k" id="m-prompts">0</div>
+          <div class="l">AI prompts</div>
+        </div>
+        <div class="metric">
+          <div class="k" id="m-actions">0</div>
+          <div class="l">AI actions executed</div>
+        </div>
+        <div class="metric">
+          <div class="k" id="m-train">0</div>
+          <div class="l">Training snippets saved</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="card">
+        <h3 style="margin:0 0 8px;">Top Schools (by traffic)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Subdomain</th>
+              <th>Total events</th>
+              <th>Prompts</th>
+              <th>Actions</th>
+              <th>Training</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-top"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;">Training Totals</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Subdomain</th>
+              <th>Snippets</th>
+              <th>Total steps</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-train"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px;">Events</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Subdomain</th>
+            <th>Type</th>
+            <th>Path</th>
+          </tr>
+        </thead>
+        <tbody id="tbl"></tbody>
+      </table>
+      <div class="subtle" id="summary"></div>
+    </div>
+
+    <!-- Superadmin AI Keys moved below analytics -->
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-end;">
+        <div>
+          <h3 style="margin:0 0 8px;">Superadmin AI Keys</h3>
+          <div class="subtle">Global keys used by the assistant. Per-school keys in Options still override if set.</div>
+        </div>
+        <div class="row">
+          <button class="btn alt" id="ai-load">Load</button>
+          <button class="btn" id="ai-save">Save</button>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:12px; grid-template-columns: repeat(3, 1fr);">
+        <div>
+          <label class="subtle">Default Provider</label>
+          <select id="ai-provider" style="width:100%;">
+            <option value="proxy">Custom Proxy</option>
+            <option value="gemini">Gemini</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="openai">OpenAI</option>
+            <option value="claude">Claude</option>
+          </select>
+        </div>
+        <div>
+          <label class="subtle">Proxy Base URL</label>
+          <input id="ai-proxy" placeholder="https://api.yourproxy.example/v1" style="width:100%;" />
+        </div>
+        <div></div>
+        <div>
+          <label class="subtle">Gemini API Key</label>
+          <input id="ai-gem-key" type="password" placeholder="AIza..." style="width:100%;" />
+          <label class="subtle">Model</label>
+          <input id="ai-gem-model" placeholder="gemini-1.5-flash" style="width:100%;" />
+        </div>
+        <div>
+          <label class="subtle">DeepSeek API Key</label>
+          <input id="ai-ds-key" type="password" placeholder="sk-..." style="width:100%;" />
+          <label class="subtle">Model</label>
+          <input id="ai-ds-model" placeholder="deepseek-chat" style="width:100%;" />
+        </div>
+        <div>
+          <label class="subtle">OpenAI API Key</label>
+          <input id="ai-oa-key" type="password" placeholder="sk-..." style="width:100%;" />
+          <label class="subtle">Model</label>
+          <input id="ai-oa-model" placeholder="gpt-4o-mini" style="width:100%;" />
+        </div>
+        <div>
+          <label class="subtle">Claude API Key</label>
+          <input id="ai-cl-key" type="password" placeholder="sk-ant-..." style="width:100%;" />
+          <label class="subtle">Model</label>
+          <input id="ai-cl-model" placeholder="claude-3-5-sonnet" style="width:100%;" />
+        </div>
+      </div>
+      <div class="subtle" id="ai-msg" style="margin-top:8px;"></div>
+    </div>
+
+  </div>
+  <script src="./ai/support.js"></script>
+  <script src="superadmin.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDSL User Dashboard – Connect Extension</title>
+  <link rel="stylesheet" href="/ai/styles.css" />
+  <style>
+    .muted{ color:#9ca3af; }
+    .err{ color:#ef4444; }
+    .ok{ color:#10b981; }
+    .small{ font-size:12px; }
+    .row{ display:flex; gap:10px; align-items:center; }
+    .input{ width:100%; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); color:#e5e7eb; }
+    .btn{ background:#2563eb; color:white; border:0; padding:10px 14px; border-radius:10px; }
+    .btn.alt{ background:#1f2937; border:1px solid #374151; color:#e5e7eb; }
+    .card-actions{ display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap; }
+    .hidden{ display:none; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="card">
+      <div class="badge">Connect Extension</div>
+      <h1>Link to your school</h1>
+      <p class="muted">Enter your subdomain to link the SDSL extension. No email login required.</p>
+
+      <div id="connect-form">
+        <div class="row" id="sub-row">
+          <input id="sub" class="input" placeholder="Subdomain e.g., ses" />
+          <button id="btn-check" class="btn" type="button">Check</button>
+        </div>
+        <div class="row hidden" id="code-row">
+          <input id="code" class="input" placeholder="Access code (if required)" />
+          <button id="btn-connect" class="btn" type="button">Connect</button>
+        </div>
+        <div id="status" class="muted small" aria-live="polite"></div>
+      </div>
+
+      <div id="connected" class="hidden">
+        <p class="ok">Connected to <span id="school-url"></span></p>
+        <div class="card-actions">
+          <a id="open-school" class="btn" href="#" target="_blank" rel="noopener">Open school</a>
+          <button id="btn-disconnect" class="btn alt" type="button">Disconnect</button>
+        </div>
+      </div>
+
+      <!-- Read-only connection code for teachers -->
+      <div id="code-view" class="hidden" style="margin-top:16px;">
+        <h2 style="margin:0 0 8px 0; font-size:16px;">Extension Connection Code</h2>
+        <p class="muted small" style="margin:0 0 8px 0;">Share this code with teachers to let them link the extension to your school.</p>
+        <div class="row">
+          <input id="code-value" class="input" readonly value="" />
+          <button id="code-copy" class="btn" type="button">Copy</button>
+        </div>
+      </div>
+
+      
+    </div>
+  </div>
+
+  <script src="/ai/config.js"></script>
+  <script src="/ai/user.js"></script>
+</body>
+</html>

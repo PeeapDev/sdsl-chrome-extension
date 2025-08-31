@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SDSL – Connect</title>
+  <style>
+    body { margin:0; font: 14px/1.4 -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Inter, Arial; background:#0b1220; color:#e5e7eb; width:320px; }
+    .wrap { padding:12px; }
+    .title { font-weight:700; font-size:14px; margin-bottom:6px; }
+    .muted { color:#9ca3af; font-size:12px; }
+    .row { display:flex; gap:8px; }
+    input { width:100%; padding:8px 10px; border-radius:8px; border:1px solid #334155; background:#0b1220; color:#e5e7eb; }
+    .suffix { padding:8px 10px; background:#111827; border:1px solid #334155; border-radius:8px; color:#9ca3af; white-space:nowrap; }
+    .btn { width:100%; background:#2563eb; color:white; border:0; padding:10px; border-radius:8px; cursor:pointer; margin-top:10px; }
+    .btn.alt { background:#374151; }
+    .ok { color:#22c55e; }
+    .err { color:#f87171; }
+    .small { font-size:12px; }
+    a { color:#93c5fd; text-decoration:none; }
+  </style>
+</head>
+  <body>
+    <div class="wrap">
+      <div id="title" class="title">Connect your school</div>
+      <div id="desc" class="muted small">Enter your subdomain. We’ll detect if your school is registered.</div>
+      <div id="sub-row" class="row" style="margin-top:8px;">
+        <input id="sub" placeholder="e.g., ses" />
+        <div class="suffix">.gov.school.edu.sl</div>
+      </div>
+      <!-- Access code row (hidden initially) -->
+      <div id="code-row" class="row" style="margin-top:8px; display:none;">
+        <input id="code" placeholder="Enter access code" />
+      </div>
+      <div id="code-help" class="muted small" style="display:none; margin-top:4px;">
+        Ask your Head/Administrator for the Connection Code from the dashboard: Dashboard → My School → Connection → "Extension Connection Code".
+      </div>
+      <div class="muted small" id="status" style="margin-top:6px;"></div>
+      <button id="btn-continue" class="btn">Continue</button>
+      <button id="btn-login" class="btn alt">Create account / Login</button>
+      <button id="btn-account" class="btn alt" style="display:none;">My Account</button>
+      <button id="btn-disconnect" class="btn alt" style="display:none;">Disconnect</button>
+      <!-- Success block (hidden initially) -->
+      <div id="success" class="muted small" style="margin-top:10px; display:none;">
+        <div id="conn-msg" class="ok"></div>
+        <div style="margin-top:8px;"><a id="conn-link" href="#" target="_blank">Open portal</a></div>
+      </div>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

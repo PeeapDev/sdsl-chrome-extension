@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDSL Dashboard</title>
+  <link rel="stylesheet" href="/ai/styles.css" />
+  <style>
+    .muted{ color:#9ca3af; }
+    .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .btn{ background:#2563eb; color:white; border:0; padding:8px 12px; border-radius:8px; }
+    .btn.alt{ background:#1f2937; border:1px solid #374151; color:#e5e7eb; }
+    .badge{ display:inline-block; background:#20305c; padding:4px 8px; border-radius:999px; font-size:12px; color:#c8d2f0; }
+    .grid{ display:grid; grid-template-columns: 1fr; gap:12px; }
+    @media (min-width: 1100px){ .grid{ grid-template-columns: 2fr 1fr; } }
+    select, input{ background:rgba(255,255,255,0.04); color:#e5e7eb; border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:8px; }
+    .small{ font-size:12px; }
+    .ok{ color:#22c55e; }
+    .err{ color:#ef4444; }
+    .card-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+    .hidden{ display:none; }
+  </style>
+</head>
+<body>
+  <header class="top" style="position:sticky;top:0;background:linear-gradient(180deg,rgba(11,16,32,0.95),rgba(11,16,32,0.7));backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,0.06);">
+    <div class="page" style="padding:12px 20px;">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h1 style="margin:0 0 4px; font-size:20px;">SDSL Dashboard</h1>
+          <div class="muted small">Logged in via Google • <span id="who" class="badge">Loading…</span></div>
+        </div>
+        <div class="row">
+          <!-- Superadmin link hidden for user dashboard -->
+          <a class="btn alt hidden" href="/superadmin.html" id="link-superadmin" title="Open Superadmin">Superadmin</a>
+          <button class="btn alt" id="btn-signout">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page">
+    <div class="layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <ul class="side-nav" id="side-nav">
+          <li><a class="side-link" href="#s-overview">Overview</a></li>
+          <li><a class="side-link" href="#s-credits">Credits</a></li>
+          <li><a class="side-link" href="#s-support">Support</a></li>
+          <li><a class="side-link" href="#s-analytics">Analytics</a></li>
+          <li><a class="side-link" href="#s-settings">Settings</a></li>
+        </ul>
+      </aside>
+
+      <!-- Main -->
+      <main style="display:flex; flex-direction:column; gap:16px;">
+        <!-- Overview -->
+        <section id="s-overview" class="card">
+          <div class="badge">Overview</div>
+          <h2 style="margin:8px 0 8px;">Quick stats</h2>
+          <div class="stats" id="top-stats">
+            <div class="stat"><div class="label">Page clicks</div><div class="value" id="stat-clicks">0</div></div>
+            <div class="stat"><div class="label">AI tasks</div><div class="value" id="stat-tasks">0</div></div>
+            <div class="stat"><div class="label">Tokens used</div><div class="value" id="stat-used">0</div></div>
+            <div class="stat"><div class="label">Remaining</div><div class="value" id="stat-balance">0</div></div>
+          </div>
+        </section>
+
+        <section class="grid" id="s-settings">
+          <div class="card">
+            <div class="badge">My School</div>
+            <h2 style="margin:8px 0 4px;">Connection <span id="conn-dot" class="dot" title="Link status"></span></h2>
+            <div id="conn-status" class="muted">Checking…</div>
+            <div class="card-actions" style="margin-top:10px;">
+              <a class="btn" id="btn-open-school" href="#" target="_blank" rel="noopener">Open school</a>
+              <a class="btn alt" id="btn-link" href="/ai/user.html">Link / Change school</a>
+              <button class="btn alt" id="btn-disconnect">Disconnect</button>
+            </div>
+          </div>
+
+          <!-- Help -->
+          <div class="card">
+            <div class="badge">Help</div>
+            <h2 style="margin:8px 0 4px;">Getting started</h2>
+            <ul class="muted small" style="margin:8px 0 0 18px;">
+              <li>Link your school using "Link / Change school".</li>
+              <li>Open your school portal and use the extension on dashboard pages.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Credits -->
+        <section id="s-credits" class="card">
+          <div class="badge">AI Usage</div>
+          <h2 style="margin:8px 0 4px;">Credits</h2>
+          <div class="row small">
+            <div>Used: <span id="usage-tokens" class="badge">0</span></div>
+            <div>Remaining: <span id="balance-tokens" class="badge">0</span></div>
+          </div>
+          <div class="card-actions" style="margin-top:10px;">
+            <button class="btn" id="btn-refresh-balance">Refresh</button>
+            <button class="btn alt" id="btn-buy">Buy credits</button>
+          </div>
+          <div class="small muted" style="margin-top:8px;">Choose “Use credits” above to pay via SDSL. Or switch to “Use my own API keys”.</div>
+        </section>
+
+        <!-- Support -->
+        <section id="s-support" class="card">
+          <div id="support-card"></div>
+        </section>
+
+        <!-- Analytics -->
+        <section id="s-analytics" class="card">
+          <div class="badge">Analytics</div>
+          <h2 style="margin:8px 0 4px;">Activity & usage</h2>
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <canvas id="chart-activity" height="160"></canvas>
+            <canvas id="chart-usage" height="160"></canvas>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/ai/config.js"></script>
+  <script src="/ai/app.js"></script>
+  <script src="/ai/support.js"></script>
+  <script src="/ai/dashboard.js"></script>
+</body>
+</html>
